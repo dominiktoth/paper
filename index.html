@@ -525,7 +525,7 @@ function dayList(a){ const c=S.charts[a.id], d=new Set(Object.keys(a.napok||{}))
 function chartDay(a){ const L=dayList(a); if(S.day&&L.includes(S.day)) return S.day; return S.day?S.day:L[L.length-1]||null; }
 function dayPanel(a){
   if(!a.chart&&!(a.tradek||[]).some(t=>t.sl!=null)) return '';
-  const cd=chartDay(a), L=dayList(a), i=L.indexOf(cd), TT=(a.tradek||[]).filter(t=>t.nap===cd), v=(a.napok||{})[cd];
+  const cd=chartDay(a), L=dayList(a), i=L.indexOf(cd), TT=(a.tradek||[]).filter(t=>t.nap===cd&&t.lab!=='kézi'), v=(a.napok||{})[cd];
   return `<div class="panel" id="dcPanel" style="margin-top:20px">
     <h3><span>${ic('chart')}Napi chart${cd?', '+dLabel(cd):''}</span><span class="dctl">${v?`<small class="${cls(v.pnl)}" style="font-family:'Chakra Petch',sans-serif;font-size:15px;font-weight:600">${sgn(v.pnl,1)}</small>`:''}
       <span class="seg" role="group" aria-label="Időablak"><button type="button" data-w="trade" aria-pressed="${S.cwin!=='nap'}">A kötés körül</button><button type="button" data-w="nap" aria-pressed="${S.cwin==='nap'}">Egész nap</button></span>
@@ -566,7 +566,7 @@ function wireDay(a){
   else if(!a.chart) paintDay(a,cd);
 }
 function paintDay(a,cd){
-  const box=$('dchart'); if(!box) return; const c=S.charts[a.id], B=c&&c.d&&cd?c.d[cd]:null, TT=(a.tradek||[]).filter(t=>t.nap===cd&&t.ch!==false);
+  const box=$('dchart'); if(!box) return; const c=S.charts[a.id], B=c&&c.d&&cd?c.d[cd]:null, TT=(a.tradek||[]).filter(t=>t.nap===cd&&t.lab!=='kézi');
   if(!B||!B.m||!B.m.length){ box.innerHTML=`<div class="empty">${a.chart&&(!c||c.busy)?'Betöltés…':c&&c.err&&!c.d?'A chart-adat most nem érhető el.':'Ehhez a naphoz nincs gyertya-adat'+(TT.length?'; a kötések adatai lent.':'.')}</div>`; return; }
   const W=Math.max(300,Math.round(box.clientWidth)), mob=W<560, H=mob?300:400, L=6, R=mob?90:100, T=12, Bm=24, pw=W-L-R, ph=H-T-Bm;
   const ts=B.m.map(m=>B.t0+m*60); let a0=ts[0], a1=ts[ts.length-1]+60;
