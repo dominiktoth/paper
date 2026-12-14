@@ -514,7 +514,7 @@ function renderDetail(){
   wireDay(a);
 }
 // ── napi chart: a nap 1 perces MNQ-gyertyái (a bot gyertya-gyorsítótárából, a Pi tölti fel: napi/<fiók>.json), rajta minden kötés belépője, SL-je, TP-je és kilépése
-const OKT={tp:'Cél (TP)',stop:'Stop (SL)',sl:'Stop (SL)',time:'Idő-zárás',eod:'Nap végi zárás',be:'Nullszaldó-stop',flat:'Zárás',manual:'Kézi zárás',kill:'Napi limit'};
+const OKT={nyitott:'Nyitott',tp:'Cél (TP)',stop:'Stop (SL)',sl:'Stop (SL)',time:'Idő-zárás',eod:'Nap végi zárás',be:'Nullszaldó-stop',flat:'Zárás',manual:'Kézi zárás',kill:'Napi limit'};
 const PVAL={MNQ:2,NQ:20,MES:5,ES:50,M2K:5,RTY:50,MYM:.5,YM:5,MGC:10,GC:100,MCL:100,CL:1000};
 const tsec=s=>{ if(!s) return null; const v=Date.parse(String(s).replace(/(\.\d{3})\d+/,'$1')); return isNaN(v)?null:v/1000; };
 const NYF=new Intl.DateTimeFormat('hu-HU',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -538,15 +538,15 @@ function dayPanel(a){
 function tradeCard(t){
   const lg=t.o==='buy', e=tsec(t.t), x=tsec(t.ki_t), pv=PVAL[root(t.k)]||null, rsk=t.sl!=null&&t.ar!=null?Math.abs(t.ar-t.sl):null, rw=t.tp!=null&&t.ar!=null?Math.abs(t.tp-t.ar):null;
   const dur=e&&x?Math.round((x-e)/60):null, ok=t.ok?(OKT[t.ok]||t.ok):null;
-  return `<div class="tcard" style="--c:var(${t.pnl>0?'--pos':t.pnl<0?'--neg':'--line-2'})"><div class="th"><b>${t.lab?esc(t.lab)+' · ':''}${lg?'Long':'Short'} ${t.db??''} ${esc(root(t.k)||'')}</b><span class="res ${cls(t.pnl)}">${sgn(t.pnl,1)}${t.R!=null?` <small class="muted" style="font-size:13px">${t.R>0?'+':t.R<0?'−':''}${grp(t.R,2)}R</small>`:''}</span></div>
-    <dl><dt>Belépő</dt><dd>${hm(e)} · ${px(t.ar)}</dd>
+  return `<div class="tcard" style="--c:var(${t.pnl>0?'--pos':t.pnl<0?'--neg':'--line-2'})"><div class="th"><b>${t.lab?esc(t.lab)+' · ':''}${lg?'Long':'Short'} ${t.db??''} ${esc(t.kontr||root(t.k)||'')}</b><span class="res ${t.nyitott?'':cls(t.pnl)}">${t.nyitott?'Nyitott':sgn(t.pnl,1)}${t.R!=null?` <small class="muted" style="font-size:13px">${t.R>0?'+':t.R<0?'−':''}${grp(t.R,2)}R</small>`:''}</span></div>
+    <dl><dt>Belépő</dt><dd>${hm(e)} · ${px(t.ar)}</dd>${t.nyitott?'<dt>Állapot</dt><dd>Nyitott pozíció, még nincs kilépő</dd>':''}
     ${t.ki!=null?`<dt>Kilépő</dt><dd>${hm(x)} · ${px(t.ki)}${ok?` <small>${esc(ok)}</small>`:''}</dd>`:''}
     ${t.sl!=null?`<dt>Stop (SL)</dt><dd>${px(t.sl)} <small>${pts(rsk)}${pv&&t.db?', $'+grp(rsk*pv*t.db,0)+' kockázat':''}</small></dd>`:''}
     ${t.tp!=null?`<dt>Cél (TP)</dt><dd>${px(t.tp)} <small>${pts(rw)}${rsk?', '+grp(rw/rsk,2)+'R':''}</small></dd>`:''}
     ${dur!=null?`<dt>Időtartam</dt><dd>${dur<1?'1 percen belül':dur+' perc'}</dd>`:''}</dl></div>`;
 }
 function tradeTable(T){
-  return `<div class="tblwrap"><table class="tr" style="min-width:860px"><thead><tr><th>Nap</th><th>Belépő (New York)</th><th>Láb</th><th>Irány</th><th class="r">Db</th><th class="r">Belépő</th><th class="r">SL</th><th class="r">TP</th><th class="r">Kilépő</th><th style="padding-left:14px">Ok</th><th class="r">R</th><th class="r">Eredmény (díjjal)</th></tr></thead><tbody>${T.map(t=>`<tr class="go" data-d="${esc(t.nap)}" tabindex="0" title="A nap chartja"><td>${esc(t.nap)}</td><td>${hm(tsec(t.t))}</td><td>${esc(t.lab||'–')}</td><td>${t.o==='buy'?'long':t.o==='sell'?'short':'–'}</td><td class="r">${t.db??'–'}</td><td class="r">${px(t.ar)}</td><td class="r neg">${px(t.sl)}</td><td class="r pos">${px(t.tp)}</td><td class="r">${t.ki!=null?px(t.ki)+' <small class="muted">'+hm(tsec(t.ki_t))+'</small>':'–'}</td><td style="padding-left:14px">${t.ok?esc(OKT[t.ok]||t.ok):'–'}</td><td class="r">${t.R==null?'–':(t.R>0?'+':t.R<0?'−':'')+grp(t.R,2)}</td><td class="r ${cls(t.pnl)}">${sgn(t.pnl,1)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tblwrap"><table class="tr" style="min-width:860px"><thead><tr><th>Nap</th><th>Belépő (New York)</th><th>Láb</th><th>Irány</th><th class="r">Db</th><th class="r">Belépő</th><th class="r">SL</th><th class="r">TP</th><th class="r">Kilépő</th><th style="padding-left:14px">Ok</th><th class="r">R</th><th class="r">Eredmény (díjjal)</th></tr></thead><tbody>${T.map(t=>`<tr class="go" data-d="${esc(t.nap)}" tabindex="0" title="A nap chartja"><td>${esc(t.nap)}</td><td>${hm(tsec(t.t))}</td><td>${esc(t.lab||'–')}</td><td>${t.o==='buy'?'long':t.o==='sell'?'short':'–'}</td><td class="r">${t.db??'–'}</td><td class="r">${px(t.ar)}</td><td class="r neg">${px(t.sl)}</td><td class="r pos">${px(t.tp)}</td><td class="r">${t.ki!=null?px(t.ki)+' <small class="muted">'+hm(tsec(t.ki_t))+'</small>':'–'}</td><td style="padding-left:14px">${t.ok?esc(OKT[t.ok]||t.ok):'–'}</td><td class="r">${t.R==null?'–':(t.R>0?'+':t.R<0?'−':'')+grp(t.R,2)}</td><td class="r ${t.nyitott?'':cls(t.pnl)}">${t.nyitott?'nyitott':sgn(t.pnl,1)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function toChart(){ const p=$('dcPanel'); if(!p) return; const r=p.getBoundingClientRect(); if(r.top<0||r.top>innerHeight*.55) p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
 function chartUrl(a){ return /[?&]local=1/.test(location.search)?a.chart:DATA_URL.replace(/accounts\.json$/,'')+a.chart; }
@@ -566,7 +566,7 @@ function wireDay(a){
   else if(!a.chart) paintDay(a,cd);
 }
 function paintDay(a,cd){
-  const box=$('dchart'); if(!box) return; const c=S.charts[a.id], B=c&&c.d&&cd?c.d[cd]:null, TT=(a.tradek||[]).filter(t=>t.nap===cd);
+  const box=$('dchart'); if(!box) return; const c=S.charts[a.id], B=c&&c.d&&cd?c.d[cd]:null, TT=(a.tradek||[]).filter(t=>t.nap===cd&&t.ch!==false);
   if(!B||!B.m||!B.m.length){ box.innerHTML=`<div class="empty">${a.chart&&(!c||c.busy)?'Betöltés…':c&&c.err&&!c.d?'A chart-adat most nem érhető el.':'Ehhez a naphoz nincs gyertya-adat'+(TT.length?'; a kötések adatai lent.':'.')}</div>`; return; }
   const W=Math.max(300,Math.round(box.clientWidth)), mob=W<560, H=mob?300:400, L=6, R=mob?90:100, T=12, Bm=24, pw=W-L-R, ph=H-T-Bm;
   const ts=B.m.map(m=>B.t0+m*60); let a0=ts[0], a1=ts[ts.length-1]+60;
