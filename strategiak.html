@@ -73,20 +73,23 @@ const N={
 const KI={tp:'cél',stop:'stop',time:'idő',be:'nullán',flip:'fordulat'};
 let D=null, sel=null;
 function band(ref,n){ if(n<=0) return [0,0]; const S=[[0,0,0,0]].concat(ref.sav); for(let i=1;i<S.length;i++) if(n<=S[i][0]){ const a=S[i-1],b=S[i],f=(n-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[3]+(b[3]-a[3])*f]; } const z=S[S.length-1]; return [z[1],z[3]]; }
-const T=l=>D.tradek.filter(t=>t.lab===l), sum=a=>a.reduce((s,t)=>s+t.R,0);
+const T=l=>D.tradek.filter(t=>t.lab===l), sum=a=>a.reduce((s,t)=>s+t.R,0), live=a=>a.filter(t=>t.nap>D.telepitve);
+let LD='';
+const liveLine=a=>{ const L=live(a); return `<span class="st">Élőben ${LD} óta: <b>${L.length?`${L.length} kötés, <span class="${cls(sum(L))}">${rr(sum(L))}</span>`:'még nincs lezárt kötés'}</b></span>`; };
 function days(){ const s=new Set(D.kesz_napok); D.tradek.forEach(t=>s.add(t.nap)); return [...s].sort(); }
 function verdict(v,b,n){ return !n?'Még nincs kötés, nincs mihez mérni.':v<b[0]?'<b class="lo">A várt sáv alatt</b>':v>b[1]?'<b class="hi">A várt sáv fölött</b>':'<b>A várt sávban</b>'; }
 // összeg-görbe a várt sávval; pts: [{v, t}] (a 0. pont a start), unit: 'kötés' | 'nap'
 const CH={};
-function chart(id,pts,ref,unit){
+function chart(id,pts,ref,unit,li){   // li: az utolsó visszajátszott pont sorszáma (utána élő)
   const n=pts.length-1, mx=Math.max(10,Math.ceil(n*1.3)), B=[...Array(mx+1).keys()].map(i=>band(ref,i)), vals=pts.map(p=>p.v).concat(B.flat());
   let lo=Math.min(...vals), hi=Math.max(...vals); const step=[1,2,5,10,20,50,100,200].find(s=>(hi-lo)/s<=6)||500; lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
   const sm=innerWidth<=720, W=sm?640:1000, H=sm?400:300, L=sm?62:52, R=sm?20:24, Tp=16, Bt=sm?40:30, X=i=>L+(W-L-R)*i/mx, Y=v=>Tp+(H-Tp-Bt)*(1-(v-lo)/(hi-lo)), P=(a,f)=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(f(v)).toFixed(1)).join('');
   const g=[]; for(let v=lo;v<=hi+1e-9;v+=step) g.push(`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${Math.abs(v)<1e-9?'var(--line-2)':'var(--line)'}"/><text x="${L-8}" y="${(Y(v)+(sm?7:4)).toFixed(1)}" text-anchor="end">${sg(v,0)}</text>`);
   const area=P(B,b=>b[1])+[...B.keys()].reverse().map(i=>'L'+X(i).toFixed(1)+' '+Y(B[i][0]).toFixed(1)).join('')+'Z', xs=mx<=10?2:Math.ceil(mx/6), xt=[]; for(let i=0;i<=mx;i+=xs) xt.push(`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i?'middle':'start'}">${i}${i?'':'. '+unit}</text>`);
+  const lx=X(li), lv=`<line x1="${lx.toFixed(1)}" x2="${lx.toFixed(1)}" y1="${Tp}" y2="${H-Bt}" stroke="var(--gold)" stroke-dasharray="4 5"/><text x="${(lx+(lx>W*.8?-8:8)).toFixed(1)}" y="${H-Bt-8}" text-anchor="${lx>W*.8?'end':'start'}" style="fill:var(--gold)">innen élő</text>`;
   CH[id]={pts,B,X,Y,W,H,L,R,Tp,Bt,mx,unit}; const e=pts[n];
   return `<div class="leg"><span><i style="height:2px;background:var(--funded)"></i>Eredmény összesen (R)</span><span><i style="height:10px;background:rgba(185,198,234,.22)"></i>Várt sáv a backteszt alapján (10-ből 9 eset)</span></div>
-  <div class="ch" id="${id}" tabindex="0" role="img" aria-label="Összesített eredmény ${n} ${unit} után: ${rr(e.v)}; a várt sáv ${rr(B[n][0])} és ${rr(B[n][1])} között"><svg viewBox="0 0 ${W} ${H}">${g.join('')}${xt.join('')}<path d="${area}" fill="rgba(185,198,234,.14)"/><path d="${P(pts,p=>p.v)}" fill="none" stroke="var(--funded)" stroke-width="${sm?3:2}" stroke-linejoin="round" stroke-linecap="round"/>${n?`<circle cx="${X(n)}" cy="${Y(e.v)}" r="${sm?7:5}" fill="var(--funded)" stroke="#0A1024" stroke-width="2"/><text class="lb" x="${X(n)+10}" y="${Y(e.v)-9}">${rr(e.v)}</text>`:''}<g class="x" visibility="hidden"><line y1="${Tp}" y2="${H-Bt}" stroke="var(--muted)"/><circle r="5" fill="var(--ink)" stroke="#0A1024" stroke-width="2"/></g></svg><div class="tip" hidden></div></div>`;
+  <div class="ch" id="${id}" tabindex="0" role="img" aria-label="Összesített eredmény ${n} ${unit} után: ${rr(e.v)}; a várt sáv ${rr(B[n][0])} és ${rr(B[n][1])} között"><svg viewBox="0 0 ${W} ${H}">${g.join('')}${xt.join('')}${lv}<path d="${area}" fill="rgba(185,198,234,.14)"/><path d="${P(pts,p=>p.v)}" fill="none" stroke="var(--funded)" stroke-width="${sm?3:2}" stroke-linejoin="round" stroke-linecap="round"/>${n?`<circle cx="${X(n)}" cy="${Y(e.v)}" r="${sm?7:5}" fill="var(--funded)" stroke="#0A1024" stroke-width="2"/><text class="lb" x="${X(n)+10}" y="${Y(e.v)-9}">${rr(e.v)}</text>`:''}<g class="x" visibility="hidden"><line y1="${Tp}" y2="${H-Bt}" stroke="var(--muted)"/><circle r="5" fill="var(--ink)" stroke="#0A1024" stroke-width="2"/></g></svg><div class="tip" hidden></div></div>`;
 }
 function wire(id){ const el=$(id), c=CH[id]; if(!el||!c) return; const svg=el.querySelector('svg'), x=el.querySelector('.x'), tip=el.querySelector('.tip'); let cur=c.pts.length-1;
   const show=i=>{ cur=i=Math.max(0,Math.min(c.pts.length-1,i)); const p=c.pts[i], k=svg.clientWidth/c.W; x.setAttribute('visibility','visible'); x.querySelector('line').setAttribute('x1',c.X(i)); x.querySelector('line').setAttribute('x2',c.X(i)); x.querySelector('circle').setAttribute('cx',c.X(i)); x.querySelector('circle').setAttribute('cy',c.Y(p.v));
@@ -97,7 +100,7 @@ function wire(id){ const el=$(id), c=CH[id]; if(!el||!c) return; const svg=el.qu
 const kpi=a=>`<div class="kpis">${a.map(([k,v,c])=>`<div><b class="${c||''}">${v}</b><span>${k}</span></div>`).join('')}</div>`;
 function renderBook(){
   const ds=days(), ref=D.ref.book, A=D.tradek.filter(t=>BOOK.includes(t.lab)), v=sum(A), b=band(ref,ds.length), per=ds.map(d=>sum(A.filter(t=>t.nap===d))); let s=0; const pts=[{v:0}].concat(ds.map((d,i)=>({v:s+=per[i],t:`${d}: ${rr(per[i])}`})));
-  $('book').hidden=false; $('book').innerHTML=`<div class="sec-h"><h2>Funded könyv: az öt stratégia együtt</h2><small>po, lny, str, cob, cm</small></div>${kpi([['Eredmény',rr(v),cls(v)],[`$${D.kockazat} kötésenkénti kockázattal`,usd(v*D.kockazat),cls(v)],['Nap',ds.length],['Nyerő nap',`${per.filter(x=>x>0).length} / ${ds.length}`],['Várt sáv ennyi nap után',`${rr(b[0])} … ${rr(b[1])}`]])}${chart('chBook',pts,ref,'nap')}<p class="rule" style="margin:10px 0 0">Egyszerű összeg. A funded számla napi megállását és a hely szerinti méretezést nem tartalmazza.</p>`; wire('chBook');
+  $('book').hidden=false; $('book').innerHTML=`<div class="sec-h"><h2>Funded könyv: az öt stratégia együtt</h2><small>po, lny, str, cob, cm</small></div>${kpi([['Eredmény',rr(v),cls(v)],[`$${D.kockazat} kötésenkénti kockázattal`,usd(v*D.kockazat),cls(v)],['Nap',ds.length],['Nyerő nap',`${per.filter(x=>x>0).length} / ${ds.length}`],['Várt sáv ennyi nap után',`${rr(b[0])} … ${rr(b[1])}`]])}${chart('chBook',pts,ref,'nap',ds.filter(d=>d<=D.telepitve).length)}<p class="rule" style="margin:10px 0 0">${liveLine(A)}<br>Egyszerű összeg. A funded számla napi megállását és a hely szerinti méretezést nem tartalmazza.</p>`; wire('chBook');
 }
 function card(l){
   const t=T(l), n=t.length, v=sum(t), ref=D.ref[l], b=band(ref,n), w=t.filter(x=>x.R>0).length, o=D.nyitott.filter(x=>x.lab===l), m=Math.max(1,Math.abs(b[0]),Math.abs(b[1]),Math.abs(v))*1.08, px=x=>((x+m)/(2*m)*100).toFixed(1)+'%';
@@ -106,28 +109,29 @@ function card(l){
    <span class="rng" aria-hidden="true">${n?`<span class="b" style="left:${px(b[0])};width:${((b[1]-b[0])/(2*m)*100).toFixed(1)}%"></span>`:''}<span class="z" style="left:50%"></span>${n?`<span class="m" style="left:${px(v)}"></span>`:''}</span>
    <span class="st">${verdict(v,b,n)}${n?`: ${rr(b[0])} … ${rr(b[1])}`:''}</span>
    <span class="kv"><span><span class="k">Kötés</span><span class="v">${n}</span></span><span><span class="k">Nyerő (backteszt)</span><span class="v">${n?Math.round(w/n*100)+' %':'–'} (${Math.round(ref.nyero*100)} %)</span></span><span><span class="k">Átlag (backteszt)</span><span class="v">${n?sg(v/n,2):'–'} (${sg(ref.atl,2)})</span></span></span>
+   ${liveLine(t)}
    ${o.map(x=>`<span class="opn">Nyitva: ${x.irany>0?'long':'short'} ${num(x.be,2)}, most ${rr(x.R)}</span>`).join('')}</button>`;
 }
 function detail(l){
   const t=T(l), ref=D.ref[l]; let s=0; const pts=[{v:0}].concat(t.map(x=>({v:s+=x.R,t:`${x.nap}: ${rr(x.R,2)}`}))), hm=x=>x.slice(5,16).replace('T',' ');
-  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${chart('chDet',pts,ref,'kötés')}
-  <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice().reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=D.telepitve?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
+  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Adathiány: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=D.telepitve).length)}
+  <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice(-100).reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=D.telepitve?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.${t.length>100?` A táblázat a legutóbbi 100 kötést mutatja a ${t.length}-ből.`:''}</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
 }
 function grids(){ for(const [id,L] of [['c1',BOOK],['c2',REST]]){ $(id).innerHTML=L.map(l=>card(l)+(sel===l?detail(l):'')).join(''); $(id).parentNode.hidden=false; }
   document.querySelectorAll('.card').forEach(e=>e.onclick=()=>{ sel=sel===e.dataset.l?null:e.dataset.l; try{history.replaceState(null,'',sel?'#'+sel:location.pathname+location.search);}catch(x){} grids(); const b=document.querySelector(`.card[data-l="${e.dataset.l}"]`); b.focus({preventScroll:true}); if(sel) $('det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}); }); wire('chDet'); }
 function render(){
   const f=new Date(D.frissitve), q=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',weekday:'short',hour:'2-digit',hour12:false}).formatToParts(new Date()), g=k=>q.find(x=>x.type===k).value, work=!/Sat|Sun/.test(g('weekday'))&&+g('hour')>=9&&+g('hour')<23, late=work&&Date.now()-f>75*60000;
   $('upd').className='upd'+(late?' stale':''); $('upd').innerHTML='<i></i>'+(late?'Régi adat, ':'Frissítve ')+f.toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-  let a=new Date(D.telepitve+'T12:00:00'); do a.setDate(a.getDate()+1); while([0,6].includes(a.getDay())); const el=a.toLocaleDateString('hu-HU',{month:'long',day:'numeric'}), k=new Date(D.kezdet+'T12:00:00').toLocaleDateString('hu-HU',{month:'long',day:'numeric'});
-  $('lede').textContent=`A bot kódja minden stratégiát külön, papíron kereskedik. Nem valódi pénz. Kezdet: ${k}; az indulás (${el}) előtti napok utólag visszajátszva.`;
+  let a=new Date(D.telepitve+'T12:00:00'); do a.setDate(a.getDate()+1); while([0,6].includes(a.getDay())); const el=LD=a.toLocaleDateString('hu-HU',{month:'long',day:'numeric'}), k=new Date(D.kezdet+'T12:00:00').toLocaleDateString('hu-HU',{month:'long',day:'numeric'});
+  $('lede').textContent=`A bot kódja minden stratégiát külön, papíron kereskedik. Nem valódi pénz. Az idei év ${k.replace(/\.$/,'')}-tól: ${el} előtt utólag visszajátszva ugyanazzal a kóddal, onnantól élő papír-teszt.`;
   const E=(D.hibak||[]).concat((D.hianyos||[]).map(x=>`${x}: hiányos ár-adat`),(D.atr_hianyos||[]).map(x=>`Hiányos nap az ATR-ablakban: ${x}`)); $('err').innerHTML=E.length?`<div class="err">${E.map(esc).join('<br>')}</div>`:'';
   renderBook(); grids();
-  $('foot').textContent=`1R = $${D.kockazat}, a költség levonva. A „várt sáv” a 2025 óta mért backteszt kötéseiből számolt 90 %-os tartomány ennyi kötésre; néhány kötés után még nagyon széles, ilyenkor az eredmény keveset mond. Az ár a Yahoo 1 perces adata kb. 10–20 perc késéssel, hétköznap 20 percenként frissül. Utolsó feldolgozott perc: ${D.utolso_bar.replace('T',' ')} (New York).`;
+  $('foot').textContent=`1R = $${D.kockazat}, a költség levonva. A „várt sáv” a 2025 óta mért backteszt kötéseiből számolt 90 %-os tartomány ennyi kötésre; néhány kötés után még nagyon széles. A 2026-os visszajátszás ugyanebben a backtesztben is benne van, ezért új bizonyítéknak csak a sárga vonal utáni, élő rész számít. Az ár a Yahoo 1 perces adata kb. 10–20 perc késéssel, hétköznap 20 percenként frissül. Utolsó feldolgozott perc: ${D.utolso_bar.replace('T',' ')} (New York).`;
 }
 async function load(){ let d=null; try{ const r=await fetch((LOCAL?'forward.json':URL_)+'?t='+Date.now(),{cache:'no-store'}); if(r.ok) d=await r.json(); }catch(e){}
-  if(!d){ if(!D) $('err').innerHTML='<div class="err">Az adat most nem érhető el. Az oldal percenként újrapróbálja.</div>'; return; }
+  if(!d){ if(!D) $('err').innerHTML='<div class="err">Az adat most nem érhető el. Az oldal 5 percenként újrapróbálja.</div>'; return; }
   if(D&&D.frissitve===d.frissitve) return; D=d; if(sel===null&&N[location.hash.slice(1)]) sel=location.hash.slice(1); render(); }
-load(); setInterval(load,60000); let rw=innerWidth<=720; addEventListener('resize',()=>{ const n=innerWidth<=720; if(D&&n!==rw){ rw=n; render(); } });
+load(); setInterval(load,300000); let rw=innerWidth<=720; addEventListener('resize',()=>{ const n=innerWidth<=720; if(D&&n!==rw){ rw=n; render(); } });
 </script>
 </body>
 </html>
