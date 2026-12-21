@@ -46,12 +46,12 @@ h1,h2,h3{font-family:"Chakra Petch","Exo 2",sans-serif;margin:0;letter-spacing:.
 <div class="wrap">
   <header class="top">
     <div><h1>Stratégiák előre-tesztje</h1><p id="lede">A bot kódja minden stratégiát külön, papíron kereskedik. Nem valódi pénz.</p></div>
-    <div class="tools"><span class="upd" id="upd"></span><a class="btn" href="./">Flotta</a></div>
+    <div class="tools"><span class="upd" id="upd"></span><a class="btn" href="botok">Papír-botok</a><a class="btn" href="./">Flotta</a></div>
   </header>
   <div id="err"></div>
   <section id="book" class="panel" hidden></section>
   <section id="s1" hidden><div class="sec-h"><h2>A funded könyv stratégiái, egyenként</h2><small>Kattints egy kártyára a görbéért és a kötésekért.</small></div><div class="cards" id="c1"></div></section>
-  <section id="s2" hidden><div class="sec-h"><h2>A könyvtár többi stratégiája</h2></div><div class="cards" id="c2"></div></section>
+  <section id="s2" hidden><div class="sec-h"><h2>A többi stratégia</h2></div><div class="cards" id="c2"></div></section>
   <p class="note" id="foot"></p>
 </div>
 <script>
@@ -59,7 +59,7 @@ const URL_='https://rfmmwzrgxxcaknufcfui.supabase.co/storage/v1/object/public/pa
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=(v,d)=>{const [a,b]=Math.abs(v).toFixed(d).split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'');};
 const sg=(v,d)=>(Number(v.toFixed(d))>0?'+':Number(v.toFixed(d))<0?'−':'')+num(v,d), rr=(v,d=1)=>sg(v,d)+'\u00a0R', usd=v=>(v>0?'+':v<0?'−':'')+'$'+num(v,0), cls=v=>v>0?'pos':v<0?'neg':'';
-const BOOK=['po','lny','str','cob','cm'], REST=['ftm','vb','gold','hy'];
+const BOOK=['po','lny','str','cob','cm'], REST=['ftm','vb','gold','hy','hrm'];
 const N={
  po:['Korai momentum','5 perces momentum-kitörés 9:30 és 10:00 között. Stop 2 ATR, cél 2R.'],
  lny:['London/NY emelkedő folytatás','Long 11:00-kor, ha a 9:30-as nyitó a 3:00-s nyitó fölött van, és az ár azóta tovább emelkedett. Stop a délelőtti sáv negyede, cél 3R.'],
@@ -69,7 +69,8 @@ const N={
  ftm:['09:45-ös belépő','9:45-kor abba az irányba, amerre az ár az éjszakai sáv közepétől áll. Stop 0,15 napi ATR, cél 0,5R. Kódja a könyvtárban: onmid945.'],
  vb:['Canti Vault Break','Long 11:00 és 15:00 között, ha a 30 perces záró jóval az 1:00-s nyitó és a VWAP fölött van. Stop 75 pont, cél 40 pont, naponta legfeljebb három.'],
  gold:['Arany 9:30','Mikró arany (MGC): 9:30-kor az előző fél óra irányába, kilépés 14:30-kor. Stop 0,5 napi ATR.'],
- hy:['Halyard, éjszakai MNQ','Kitörés az éjszakai (05:00 UTC) 15 perces sávból. Stop a sáv túloldala, cél 0,8R.']};
+ hy:['Halyard, éjszakai MNQ','Kitörés az éjszakai (05:00 UTC) 15 perces sávból. Stop a sáv túloldala, cél 0,8R.'],
+ hrm:['Herman nyitósáv','A 9:30–9:59-es sávból az első 5 perces kitörés irányába, legkésőbb 12:00-kor. Stop a sáv túloldala, cél 1R, kilépés 15:55-kor. Csak akkor köt, ha a londoni sáv és a 8:30-as gyertya átlagos, és a szabály előző 10 jele összesen mínuszos volt.']};
 const KI={tp:'cél',stop:'stop',time:'idő',be:'nullán',flip:'fordulat'};
 let D=null, sel=null;
 function band(ref,n){ if(n<=0) return [0,0]; const S=[[0,0,0,0]].concat(ref.sav); for(let i=1;i<S.length;i++) if(n<=S[i][0]){ const a=S[i-1],b=S[i],f=(n-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[3]+(b[3]-a[3])*f]; } const z=S[S.length-1]; return [z[1],z[3]]; }
@@ -114,7 +115,7 @@ function card(l){
 }
 function detail(l){
   const t=T(l), ref=D.ref[l]; let s=0; const pts=[{v:0}].concat(t.map(x=>({v:s+=x.R,t:`${x.nap}: ${rr(x.R,2)}`}))), hm=x=>x.slice(5,16).replace('T',' ');
-  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Adathiány: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=D.telepitve).length)}
+  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Megjegyzés: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=D.telepitve).length)}
   <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice(-100).reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=D.telepitve?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.${t.length>100?` A táblázat a legutóbbi 100 kötést mutatja a ${t.length}-ből.`:''}</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
 }
 function grids(){ for(const [id,L] of [['c1',BOOK],['c2',REST]]){ $(id).innerHTML=L.map(l=>card(l)+(sel===l?detail(l):'')).join(''); $(id).parentNode.hidden=false; }

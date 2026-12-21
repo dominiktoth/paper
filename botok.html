@@ -207,24 +207,37 @@ details.sigs summary{cursor:pointer;font-weight:700;font-stretch:112%;font-size:
   .evlist li{grid-template-columns:92px minmax(0,1fr)} .evlist li .a{grid-column:2}
   .sig{grid-template-columns:1fr 1fr}
 }
+/* 2026-12-21: stratégiánkénti papír-teszt (forward.json) a lap tetején; sorra kattintva a részletes nézet (strategiak#láb) */
+.oldh{margin:0;font-size:22px;font-weight:720;font-stretch:115%}
+#strat table{width:100%;border-collapse:collapse;font-size:14.5px} #strat th{text-align:right;font-weight:500;font-size:12.5px;color:var(--muted);padding:6px 14px 6px 0;border-bottom:1px solid var(--line-2);position:static;background:none}
+#strat td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap} #strat th:first-child,#strat td:first-child{text-align:left;white-space:normal} #strat th:last-child,#strat td:last-child{padding-right:0}
+#strat tr[data-l]{cursor:pointer} #strat tr[data-l]:hover td{background:var(--surface-2)} #strat td a{text-decoration:none;font-weight:600} #strat td a:hover{text-decoration:underline} #strat td small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+#strat .sum td{font-weight:700;border-bottom-color:var(--line-2)} #strat .grp td{padding-top:18px;color:var(--muted);font-size:13px} #strat svg{display:block;margin-left:auto} #strat .fn{margin:12px 0 0;color:var(--muted);font-size:13px;max-width:92ch}
+@media (max-width:720px){#strat .h{display:none} #strat td,#strat th{padding-right:10px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Számlák</h1>
-      <p class="lede">Az éles Topstep 50K fiók és a végleges bot két papír-verziója. Az éles fiók evalján a funded könyv kereskedik kis méretben; a két papír-verzió evalján a pass-bot, PASS után mindhárom fiókon a K4 és a Halyard.</p>
+      <h1>Papír-botok</h1>
+      <p class="lede">Felül a stratégiák papír-tesztje egyenként, alatta a korábbi botok.</p>
     </div>
     <div class="tools">
       <span class="upd" id="upd">Betöltés…</span>
-      <a class="btn" href="strategiak">Stratégiák előre-tesztje</a>
       <a class="btn" href="riport.html">Portfólió-riport</a>
       <button class="btn" id="themeBtn" type="button">Téma</button>
       <button class="btn" id="reloadBtn" type="button">Frissítés</button>
     </div>
   </header>
   <div id="err"></div>
+
+  <section class="panel" id="strat" aria-label="Stratégiák papír-tesztje">
+    <h3><span>Stratégiák, egyenként</span><small id="stSub"></small></h3>
+    <div id="stBody" class="muted">Betöltés…</div>
+  </section>
+
+  <div class="top"><div><h2 class="oldh">Korábbi botok</h2><p class="lede">December 2. óta egyik sem fut. Az éles Topstep 50K fiók és a végleges bot két papír-verziója. Az éles fiók evalján a funded könyv kereskedik kis méretben; a két papír-verzió evalján a pass-bot, PASS után mindhárom fiókon a K4 és a Halyard.</p></div></div>
 
   <section class="hero" aria-label="A két számla mostani állapota">
     <div class="stage" id="stage">
@@ -536,6 +549,22 @@ $('reloadBtn').onclick=load; $('sigBox').ontoggle=()=>{ if($('sigBox').open) ren
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',lbl); })();
 setTimeout(()=>{ if(!window.__shaftUpdate) $('stage').classList.add('no3d'); },9000);   // a 3D nem töltődött be (CDN / WebGL) → csak a kártyák
 load(); setInterval(load, 60000);
+(function(){   // stratégiánkénti papír-teszt: a Pi ~/forward_test 20 percenként frissíti
+  const U='https://rfmmwzrgxxcaknufcfui.supabase.co/storage/v1/object/public/paper/forward.json';
+  const G=[['Funded könyv',{po:'Korai momentum',lny:'London/NY emelkedő folytatás',str:'Stretch Continuation',cob:'Canti Overnight Bias ORB',cm:'Záró momentum'}],['Többi',{ftm:'09:45-ös belépő',vb:'Canti Vault Break',gold:'Arany 9:30',hy:'Halyard, éjszakai MNQ',hrm:'Herman nyitósáv'}]];
+  const n1=v=>{const r=+v.toFixed(1); return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(1).replace('.',',')+'\u00a0R';}, c=v=>{const r=+v.toFixed(1); return r>0?'pos':r<0?'neg':'';}, sum=a=>a.reduce((s,t)=>s+t.R,0);
+  function spark(a,tel){ let v=0; const P=[0].concat(a.map(t=>v+=t.R)), k=a.filter(t=>t.nap<=tel).length, lo=Math.min(...P), hi=Math.max(...P), W=130, H=30, X=i=>2+(W-4)*i/Math.max(1,P.length-1), Y=q=>3+(H-6)*(1-(q-lo)/((hi-lo)||1)), L=(i,j)=>P.slice(i,j+1).map((q,m)=>(m?'L':'M')+X(i+m).toFixed(1)+' '+Y(q).toFixed(1)).join('');
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="2" x2="${W-2}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--line-2)"/><path d="${L(0,k)}" fill="none" stroke="var(--funded)" stroke-width="1.8" stroke-linejoin="round"/>${k<a.length?`<path d="${L(k,a.length)}" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/>`:''}</svg>`; }
+  function row(name,sub,a,o,tel,l){ const v=sum(a), w=a.filter(t=>t.R>0).length, e=a.filter(t=>t.nap>tel), op=o.map(x=>`<small>nyitva: ${x.irany>0?'long':'short'} ${n1(x.R)}</small>`).join('');
+    return `<tr ${l?`data-l="${l}"`:'class="sum"'}><td>${l?`<a href="strategiak#${l}">${name}</a>`:name}<small>${sub}</small></td><td class="h">${spark(a,tel)}</td><td class="${c(v)}">${n1(v)}</td><td class="h">${a.length}</td><td class="h">${a.length?Math.round(w/a.length*100)+' %':'–'}</td><td>${e.length?`<span class="${c(sum(e))}">${n1(sum(e))}</span> <span class="muted">(${e.length})</span>`:'<span class="muted">nincs</span>'}${op}</td></tr>`; }
+  async function go(){ let D; try{ const r=await fetch(U+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) throw 0; D=await r.json(); }catch(e){ if(!document.querySelector('#strat table')) document.getElementById('stBody').textContent='A stratégiák adata most nem érhető el, 5 percenként újrapróbálja.'; return; }
+    const tel=D.telepitve, T=l=>D.tradek.filter(t=>t.lab===l), O=l=>D.nyitott.filter(t=>t.lab===l), B=Object.keys(G[0][1]); let d=new Date(tel+'T12:00:00'); do d.setDate(d.getDate()+1); while([0,6].includes(d.getDay())); const el=d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'});
+    document.getElementById('stSub').textContent='Frissítve '+new Date(D.frissitve).toLocaleString('hu-HU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    const b=document.getElementById('stBody'); b.className=''; b.innerHTML=`<table><thead><tr><th>Stratégia</th><th class="h">2026</th><th>Idén</th><th class="h">Kötés</th><th class="h">Nyerő</th><th>Élőben (${el} óta)</th></tr></thead><tbody>${row('Funded könyv együtt','az öt stratégia egyszerű összege',D.tradek.filter(t=>B.includes(t.lab)),[],tel,'')}${G.map(([g,N])=>`<tr class="grp"><td colspan="6">${g==='Többi'?'A többi stratégia':'A funded könyv stratégiái'}</td></tr>`+Object.entries(N).map(([l,n])=>row(n,l==='ftm'?'ftm (onmid945)':l,T(l),O(l),tel,l)).join('')).join('')}</tbody></table>
+      <p class="fn">Papír-kötések, nem valódi pénz. 1R = $${D.kockazat} kockázat, a költség levonva. A ${el} előtti kötések utólag visszajátszva, ugyanazzal a bot-kóddal; az azutániak élők (a görbén sárga). Kattints egy sorra a görbéért és a kötésekért.${(D.hibak||[]).length?' Hiba: '+D.hibak.join('; ').replace(/</g,'&lt;'):''}</p>`;
+    b.querySelectorAll('tr[data-l]').forEach(r=>r.onclick=e=>{ if(!e.target.closest('a')) location.href='strategiak#'+r.dataset.l; }); }
+  go(); setInterval(go,300000);
+})();
 </script>
 <script type="module">
 /* 3D SZÁMLA-AKNÁK (2026-10-24): verziónként egy üveg akna — alul a padló (MLL) piros lappal és a bukási zónával, benne az egyenleg korongja a fázis színével,
