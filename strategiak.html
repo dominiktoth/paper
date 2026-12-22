@@ -59,7 +59,7 @@ const URL_='https://rfmmwzrgxxcaknufcfui.supabase.co/storage/v1/object/public/pa
 const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=(v,d)=>{const [a,b]=Math.abs(v).toFixed(d).split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'');};
 const sg=(v,d)=>(Number(v.toFixed(d))>0?'+':Number(v.toFixed(d))<0?'−':'')+num(v,d), rr=(v,d=1)=>sg(v,d)+'\u00a0R', usd=v=>(v>0?'+':v<0?'−':'')+'$'+num(v,0), cls=v=>v>0?'pos':v<0?'neg':'';
-const BOOK=['po','lny','str','cob','cm'], REST=['ftm','vb','gold','hy','hrm'];
+const BOOK=['po','lny','str','cob','cm'], REST=['ftm','vb','gold','hy','hrm','str1530','cobx'];
 const N={
  po:['Korai momentum','5 perces momentum-kitörés 9:30 és 10:00 között. Stop 2 ATR, cél 2R.'],
  lny:['London/NY emelkedő folytatás','Long 11:00-kor, ha a 9:30-as nyitó a 3:00-s nyitó fölött van, és az ár azóta tovább emelkedett. Stop a délelőtti sáv negyede, cél 3R.'],
@@ -70,13 +70,16 @@ const N={
  vb:['Canti Vault Break','Long 11:00 és 15:00 között, ha a 30 perces záró jóval az 1:00-s nyitó és a VWAP fölött van. Stop 75 pont, cél 40 pont, naponta legfeljebb három.'],
  gold:['Arany 9:30','Mikró arany (MGC): 9:30-kor az előző fél óra irányába, kilépés 14:30-kor. Stop 0,5 napi ATR.'],
  hy:['Halyard, éjszakai MNQ','Kitörés az éjszakai (05:00 UTC) 15 perces sávból. Stop a sáv túloldala, cél 0,8R.'],
- hrm:['Herman nyitósáv','A 9:30–9:59-es sávból az első 5 perces kitörés irányába, legkésőbb 12:00-kor. Stop a sáv túloldala, cél 1R, kilépés 15:55-kor. Csak akkor köt, ha a londoni sáv és a 8:30-as gyertya átlagos, és a szabály előző 10 jele összesen mínuszos volt.']};
+ hrm:['Herman nyitósáv','A 9:30–9:59-es sávból az első 5 perces kitörés irányába, legkésőbb 12:00-kor. Stop a sáv túloldala, cél 1R, kilépés 15:55-kor. Csak akkor köt, ha a londoni sáv és a 8:30-as gyertya átlagos, és a szabály előző 10 jele összesen mínuszos volt.'],
+ str1530:['Stretch Continuation, 15:30-as zárással','Ugyanazok a belépők, mint a Stretch Continuationnél, de 15:30-kor zár 15:59 helyett. Megfigyelés alatt, a bot nem használja.'],
+ cobx:['Canti ORB, 10:30–11:30 nélkül','Ugyanaz, mint a Canti Overnight Bias ORB, de a 10:30 utáni, legkésőbb 11:30-as belépőket kihagyja. Megfigyelés alatt, a bot nem használja.']};
 const KI={tp:'cél',stop:'stop',time:'idő',be:'nullán',flip:'fordulat'};
 let D=null, sel=null;
 function band(ref,n){ if(n<=0) return [0,0]; const S=[[0,0,0,0]].concat(ref.sav); for(let i=1;i<S.length;i++) if(n<=S[i][0]){ const a=S[i-1],b=S[i],f=(n-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[3]+(b[3]-a[3])*f]; } const z=S[S.length-1]; return [z[1],z[3]]; }
-const T=l=>D.tradek.filter(t=>t.lab===l), sum=a=>a.reduce((s,t)=>s+t.R,0), live=a=>a.filter(t=>t.nap>D.telepitve);
+const T=l=>D.tradek.filter(t=>t.lab===l), sum=a=>a.reduce((s,t)=>s+t.R,0), tel=l=>(D.elo||{})[l]||D.telepitve, live=a=>a.filter(t=>t.nap>tel(t.lab));
 let LD='';
-const liveLine=a=>{ const L=live(a); return `<span class="st">Élőben ${LD} óta: <b>${L.length?`${L.length} kötés, <span class="${cls(sum(L))}">${rr(sum(L))}</span>`:'még nincs lezárt kötés'}</b></span>`; };
+const nextDay=s=>{ const a=new Date(s+'T12:00:00'); do a.setDate(a.getDate()+1); while([0,6].includes(a.getDay())); return a.toLocaleDateString('hu-HU',{month:'long',day:'numeric'}); };
+const liveLine=(a,l)=>{ const L=live(a); return `<span class="st">Élőben ${l&&(D.elo||{})[l]?nextDay(D.elo[l]):LD} óta: <b>${L.length?`${L.length} kötés, <span class="${cls(sum(L))}">${rr(sum(L))}</span>`:'még nincs lezárt kötés'}</b></span>`; };
 function days(){ const s=new Set(D.kesz_napok); D.tradek.forEach(t=>s.add(t.nap)); return [...s].sort(); }
 function verdict(v,b,n){ return !n?'Még nincs kötés, nincs mihez mérni.':v<b[0]?'<b class="lo">A várt sáv alatt</b>':v>b[1]?'<b class="hi">A várt sáv fölött</b>':'<b>A várt sávban</b>'; }
 // összeg-görbe a várt sávval; pts: [{v, t}] (a 0. pont a start), unit: 'kötés' | 'nap'
@@ -103,20 +106,20 @@ function renderBook(){
   const ds=days(), ref=D.ref.book, A=D.tradek.filter(t=>BOOK.includes(t.lab)), v=sum(A), b=band(ref,ds.length), per=ds.map(d=>sum(A.filter(t=>t.nap===d))); let s=0; const pts=[{v:0}].concat(ds.map((d,i)=>({v:s+=per[i],t:`${d}: ${rr(per[i])}`})));
   $('book').hidden=false; $('book').innerHTML=`<div class="sec-h"><h2>Funded könyv: az öt stratégia együtt</h2><small>po, lny, str, cob, cm</small></div>${kpi([['Eredmény',rr(v),cls(v)],[`$${D.kockazat} kötésenkénti kockázattal`,usd(v*D.kockazat),cls(v)],['Nap',ds.length],['Nyerő nap',`${per.filter(x=>x>0).length} / ${ds.length}`],['Várt sáv ennyi nap után',`${rr(b[0])} … ${rr(b[1])}`]])}${chart('chBook',pts,ref,'nap',ds.filter(d=>d<=D.telepitve).length)}<p class="rule" style="margin:10px 0 0">${liveLine(A)}<br>Egyszerű összeg. A funded számla napi megállását és a hely szerinti méretezést nem tartalmazza.</p>`; wire('chBook');
 }
-function card(l){
+function card(l){ if(!D.ref[l]) return '';
   const t=T(l), n=t.length, v=sum(t), ref=D.ref[l], b=band(ref,n), w=t.filter(x=>x.R>0).length, o=D.nyitott.filter(x=>x.lab===l), m=Math.max(1,Math.abs(b[0]),Math.abs(b[1]),Math.abs(v))*1.08, px=x=>((x+m)/(2*m)*100).toFixed(1)+'%';
   return `<button type="button" class="card" data-l="${l}" aria-expanded="${sel===l}"><span><span class="nm">${N[l][0]}</span><br><span class="cd">${l==='ftm'?'ftm (onmid945)':l}</span></span>
    <span class="big ${cls(Number(v.toFixed(1)))}">${n?rr(v):'0 R'}<small>${n?usd(v*D.kockazat):'még nincs kötés'}</small></span>
    <span class="rng" aria-hidden="true">${n?`<span class="b" style="left:${px(b[0])};width:${((b[1]-b[0])/(2*m)*100).toFixed(1)}%"></span>`:''}<span class="z" style="left:50%"></span>${n?`<span class="m" style="left:${px(v)}"></span>`:''}</span>
    <span class="st">${verdict(v,b,n)}${n?`: ${rr(b[0])} … ${rr(b[1])}`:''}</span>
    <span class="kv"><span><span class="k">Kötés</span><span class="v">${n}</span></span><span><span class="k">Nyerő (backteszt)</span><span class="v">${n?Math.round(w/n*100)+' %':'–'} (${Math.round(ref.nyero*100)} %)</span></span><span><span class="k">Átlag (backteszt)</span><span class="v">${n?sg(v/n,2):'–'} (${sg(ref.atl,2)})</span></span></span>
-   ${liveLine(t)}
+   ${liveLine(t,l)}
    ${o.map(x=>`<span class="opn">Nyitva: ${x.irany>0?'long':'short'} ${num(x.be,2)}, most ${rr(x.R)}</span>`).join('')}</button>`;
 }
 function detail(l){
   const t=T(l), ref=D.ref[l]; let s=0; const pts=[{v:0}].concat(t.map(x=>({v:s+=x.R,t:`${x.nap}: ${rr(x.R,2)}`}))), hm=x=>x.slice(5,16).replace('T',' ');
-  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Megjegyzés: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=D.telepitve).length)}
-  <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice(-100).reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=D.telepitve?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.${t.length>100?` A táblázat a legutóbbi 100 kötést mutatja a ${t.length}-ből.`:''}</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
+  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Megjegyzés: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=tel(l)).length)}
+  <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice(-100).reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=tel(l)?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.${t.length>100?` A táblázat a legutóbbi 100 kötést mutatja a ${t.length}-ből.`:''}</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
 }
 function grids(){ for(const [id,L] of [['c1',BOOK],['c2',REST]]){ $(id).innerHTML=L.map(l=>card(l)+(sel===l?detail(l):'')).join(''); $(id).parentNode.hidden=false; }
   document.querySelectorAll('.card').forEach(e=>e.onclick=()=>{ sel=sel===e.dataset.l?null:e.dataset.l; try{history.replaceState(null,'',sel?'#'+sel:location.pathname+location.search);}catch(x){} grids(); const b=document.querySelector(`.card[data-l="${e.dataset.l}"]`); b.focus({preventScroll:true}); if(sel) $('det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}); }); wire('chDet'); }
