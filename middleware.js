@@ -1,7 +1,8 @@
 // Jelszavas védelem az egész oldalra (Vercel Edge Middleware, függőség nélkül).
 // A jelszó a Vercel projekt SITE_PASSWORD környezeti változója — a repóban NINCS benne.
+// Jelszó nélkül csak az app ikonjai, a manifest és a sw.js érhető el (nincs bennük adat).
 // Sikeres belépés után 1 évig érvényes süti, tehát eszközönként egyszer kell beírni.
-export const config = { matcher: '/((?!favicon.ico).*)' };
+export const config = { matcher: '/((?!favicon.ico|sw\\.js$|manifest\\.webmanifest$|icon-[a-z0-9]+\\.png$).*)' };
 
 const COOKIE = 'paper_auth';
 const YEAR = 60 * 60 * 24 * 365;

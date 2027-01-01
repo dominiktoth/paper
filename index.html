@@ -2,12 +2,19 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
 <script>document.documentElement.dataset.theme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
 <link rel="stylesheet" href="app.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<meta name="theme-color" content="#ECEEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Számláim">
 <title>Áttekintés</title>
 </head>
 <body>
@@ -21,6 +28,7 @@
 <section class="p" id="lastSec" hidden><div class="sh"><h2>Legutóbbi papír-kötések</h2></div><div class="tblwrap" id="last"></div><p style="margin-top:14px"><a href="strategiak">Minden stratégia és kötés</a></p></section>
 </main>
 </div>
+<dialog id="pinDlg" aria-labelledby="pinT"><form method="dialog" id="pinForm"><h3 id="pinT"></h3><p id="pinD" class="muted"></p><div id="pinF" class="flds"></div><div class="fld"><label for="pinIn">PIN-kód</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required></div><div id="pinMsg" role="status"></div><div class="rowb"><button class="btn" type="button" id="pinNo">Mégse</button><button class="btn main" type="submit" id="pinOk">Küldés</button></div></form></dialog>
 <script src="app.js"></script>
 <script src="szamla.js"></script>
 <script src="attekintes.js"></script>

@@ -58,3 +58,7 @@ dialog{border:0;border-radius:28px;background:var(--surface);color:var(--ink);pa
 table,.cal,.lrow{font-variant-numeric:tabular-nums}.mgr .pane{margin-top:0}.ledger td{white-space:normal}.ledger td:last-child{text-align:right;font-weight:600;white-space:nowrap}section.p{container-type:inline-size}
 @media(max-width:600px){.ac button{max-width:66px;line-height:1.25;text-align:center;align-content:start}}
 .cd .c1 em{margin-left:auto}
+
+.btn.ico{display:inline-grid;place-items:center;padding-left:11px;padding-right:11px}.btn.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.btn.ico.on svg{fill:currentColor}
+.botln .lnk{margin-left:2px}.steps{margin:0;padding-left:20px;display:grid;gap:6px}
+@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}

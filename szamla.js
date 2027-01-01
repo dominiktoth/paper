@@ -193,3 +193,25 @@ async function sendCtl(){ const q=S.req, pin=$('pinIn').value.trim(), msg=$('pin
   S.busy=false; render();
 }
 if($('pinForm')){ $('pinForm').addEventListener('submit',ev=>{ ev.preventDefault(); sendCtl(); }); $('pinNo').onclick=()=>$('pinDlg').close(); }
+
+// ── telefonos értesítések (2027-01-01)
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function info(t,html,btn,f){let d=$('infDlg');if(!d){d=document.createElement('dialog');d.id='infDlg';d.setAttribute('aria-labelledby','infT');document.body.append(d);}
+  d.innerHTML=`<form method="dialog"><h3 id="infT">${t}</h3>${html}<div class="rowb"><button class="btn${btn?'':' main'}">Bezárás</button>${btn?`<button class="btn main" type="button" id="infOk">${btn}</button>`:''}</div></form>`;if(btn)$('infOk').onclick=()=>{d.close();f();};d.showModal();}
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0)), eszk=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':IOS?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'Eszköz';};
+async function ertes(){
+  if(IOS&&!APP)return info('Előbb tedd ki a főképernyőre','<p>Az iPhone csak a főképernyőre kitett oldaltól enged értesítést.</p><ol class="steps"><li>Nyisd meg ezt az oldalt Safariban.</li><li>Koppints a Megosztás gombra.</li><li>Válaszd a Főképernyőhöz adás pontot.</li><li>Nyisd meg az új ikonról, lépj be, és koppints itt újra a harangra.</li></ol>');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return info('Itt nem megy az értesítés','<p>Ez a böngésző nem tud értesítést fogadni. Próbáld Chrome-mal, vagy iPhone-on Safarival.</p>');
+  const engedely=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;   // azonnal a koppintásra, különben az iPhone nem kérdez rá
+  if(engedely!=='granted')return info('Le van tiltva az értesítés','<p>A telefon vagy a böngésző beállításainál engedélyezd az értesítéseket ennek az oldalnak, aztán koppints újra a harangra.</p>');
+  if(!S.ctl)await loadCtl();const kulcs=S.ctl&&S.ctl.push;if(!kulcs||!ctlFresh())return info('A Pi most nem válaszol','<p>Az értesítéseket a Pi küldi, ezért csak akkor lehet bekapcsolni, amikor elérhető. Próbáld újra egy perc múlva.</p>');
+  let sub;try{const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();
+    if(sub&&localStorage.getItem('ertKulcs')!==kulcs){await sub.unsubscribe();sub=null;}
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(kulcs)});localStorage.setItem('ertKulcs',kulcs);}
+  catch(e){return info('Nem sikerült bekapcsolni','<p>A böngésző nem engedte a feliratkozást. Töltsd újra az oldalt, és próbáld még egyszer.</p>');}
+  const most=localStorage.getItem('ertes');
+  ask({t:'Értesítések',d:most?'Ezen az eszközön be van kapcsolva.':'Ez az eszköz kapja majd az üzeneteket.',ok:'Mentés',wait:'A Pi küld egy próbaüzenetet…',f:[{k:'szint',l:'Miről szóljon',v:most||'minden',opt:[['minden','Minden: a bot kötései és a fontos események'],['fontos','Csak a fontos események'],...(most?[['ki','Semmi, kapcsold ki']]:[])],h:'Fontos esemény: átment vagy bukott fiók, közel a padló, kérhető kifizetés, új evalt kell venni, leállt bot, lejárt belépés. A kézi kötéseidről nem szól.'}],
+    body:v=>{S.ert=v.szint;return v.szint==='ki'?{akcio:'ertesites_ki',endpoint:sub.endpoint}:{akcio:'ertesites',szint:v.szint,eszkoz:eszk(),sub:sub.toJSON()};},
+    done:()=>{if(S.ert==='ki'){localStorage.removeItem('ertes');sub.unsubscribe();}else localStorage.setItem('ertes',S.ert);harang();}});}
+function harang(){const b=$('bErt');if(b)b.classList.toggle('on',!!localStorage.getItem('ertes'));}
+addEventListener('load',harang);
