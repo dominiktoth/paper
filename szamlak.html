@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
+<script>document.documentElement.dataset.theme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<link rel="stylesheet" href="app.css">
+<title>Számlák</title>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" id="nav"></nav>
+<h1 class="vh" id="h1">Számlák</h1>
+<div id="warn"></div>
+<main class="mgr" id="mgr" hidden>
+<aside class="list" aria-label="Számlák"><div id="lst"></div></aside>
+<section class="p pane" id="detail"></section>
+</main>
+</div>
+<div class="selbar" id="selbar" hidden></div>
+<dialog id="pinDlg" aria-labelledby="pinT"><form method="dialog" id="pinForm"><h3 id="pinT"></h3><p id="pinD" class="muted"></p><div id="pinF" class="flds"></div><div class="fld"><label for="pinIn">PIN-kód</label><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required></div><div id="pinMsg" role="status"></div><div class="rowb"><button class="btn" type="button" id="pinNo">Mégse</button><button class="btn main" type="submit" id="pinOk">Küldés</button></div></form></dialog>
+<dialog id="ujDlg" aria-labelledby="ujT" class="wide"><h3 id="ujT">Új fiók</h3><div id="ujB"></div></dialog>
+<script src="app.js"></script>
+<script src="szamla.js"></script>
+<script src="szamlak.js"></script>
+</body>
+</html>

@@ -6,36 +6,36 @@
 <title>Portfólió-riport</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 <style>
 /* a weboldal (index.html) tokenjei (2026-10-24 új külső: Archivo, elszámolóházi papír / éjkék) + a grafikonok kategória-színei (dataviz referencia-paletta, az új felületeken is validálva 2026-10-24) */
 :root{
-  --bg:#E9EEF0; --surface:#F7F9FA; --surface-2:#EEF2F4; --ink:#12202B; --muted:#55687A; --line:#D3DCE2;
-  --win:#0A7258; --win-bg:#DAEFE8; --loss:#A5322A; --loss-bg:#F5E0DC; --accent:#3F55C6; --accent-bg:#E2E6F7; --shadow:none;
-  --grid:#E3E9ED; --axis:#B9C6CF;
+  --bg:#ECEEF2; --surface:#FFFFFF; --surface-2:#F4F5F8; --ink:#14161B; --muted:#5D6472; --line:#DDE1E8;
+  --win:#0B7F50; --win-bg:#DDF3E8; --loss:#C92A38; --loss-bg:#FCE9EB; --accent:#2438C9; --accent-bg:#DCE1FA; --shadow:none;
+  --grid:#E3E6EB; --axis:#C3C8D1;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6;
   --c-pos:#2a78d6; --c-neg:#e34948; --c-mid:#eceeed; --c-band:#6250d6;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E1620; --surface:#16212C; --surface-2:#1C2935; --ink:#E3EAEF; --muted:#93A4B1; --line:#273746;
-    --win:#4FC7A0; --win-bg:#12302A; --loss:#F08378; --loss-bg:#3A1F1E; --accent:#6E7FE6; --accent-bg:#1E2747; --shadow:none;
-    --grid:#1E2C38; --axis:#3A5064;
+    --bg:#111318; --surface:#1B1E26; --surface-2:#242832; --ink:#F2F4F8; --muted:#9CA4B3; --line:#2C313C;
+    --win:#45CE93; --win-bg:#173A2C; --loss:#FF7580; --loss-bg:#44212A; --accent:#93A1FF; --accent-bg:#2B3362; --shadow:none;
+    --grid:#2A2F3A; --axis:#4A5160;
     --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9;
     --c-pos:#3987e5; --c-neg:#e66767; --c-mid:#2a3134; --c-band:#9085e9;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E1620; --surface:#16212C; --surface-2:#1C2935; --ink:#E3EAEF; --muted:#93A4B1; --line:#273746;
-  --win:#4FC7A0; --win-bg:#12302A; --loss:#F08378; --loss-bg:#3A1F1E; --accent:#6E7FE6; --accent-bg:#1E2747; --shadow:none;
-  --grid:#1E2C38; --axis:#3A5064;
+  --bg:#111318; --surface:#1B1E26; --surface-2:#242832; --ink:#F2F4F8; --muted:#9CA4B3; --line:#2C313C;
+    --win:#45CE93; --win-bg:#173A2C; --loss:#FF7580; --loss-bg:#44212A; --accent:#93A1FF; --accent-bg:#2B3362; --shadow:none;
+    --grid:#2A2F3A; --axis:#4A5160;
   --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9;
   --c-pos:#3987e5; --c-neg:#e66767; --c-mid:#2a3134; --c-band:#9085e9;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.55 "Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Onest",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 .mono,td.n,th.n{font-variant-numeric:tabular-nums}
 .wrap{max-width:1360px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -92,7 +92,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .tw{overflow-x:auto}
 .mtab td,.mtab th{padding:4px 3px;text-align:center;font-size:11.5px}
-.mtab td.c{border-radius:4px;border:2px solid var(--surface);font-family:"Archivo",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.mtab td.c{border-radius:4px;border:2px solid var(--surface);font-family:"Onest",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
 .mtab td.y{font-weight:600;text-align:right;padding-left:8px}
 .mtab th.yr,.mtab td.yr{text-align:left;color:var(--muted)}
 .sumt td:first-child{color:var(--muted);white-space:normal}
@@ -113,7 +113,7 @@ footer{color:var(--muted);font-size:12px;margin-top:10px}
 <div class="wrap" id="wrap">
 <header>
   <div><h1>Portfólió-riport</h1><div class="sub" id="sub">betöltés…</div></div>
-  <div class="hdr-r"><a class="btn" href="index.html">Vissza a számlákhoz</a><button id="theme" type="button" aria-label="Téma váltása">Téma</button></div>
+  <div class="hdr-r"><a class="btn" href="archivum">Vissza az archívumhoz</a><button id="theme" type="button" aria-label="Téma váltása">Téma</button></div>
 </header>
 <div id="err"></div>
 <nav class="tabs" id="tabs" role="tablist" aria-label="Botok"></nav>
@@ -211,7 +211,7 @@ const dms=d=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10));
 const dlocal=d=>new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getTime();
 function bdays(a,b){const o=[];for(let t=dms(a);t<=dms(b);t+=864e5){const w=new Date(t).getUTCDay();if(w>0&&w<6)o.push(new Date(t).toISOString().slice(0,10));}return o;}
 // ---------- adat ----------
-function theme(){const t=localStorage.getItem('paper-theme');try{if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');}catch(e){}}
+function theme(){const t=localStorage.getItem('tema');try{if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');}catch(e){}}
 async function load(){
   theme();
   const [rep,live]=await Promise.all([fetch('riport.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject(new Error('riport.json HTTP '+r.status))),
@@ -350,7 +350,7 @@ function buildStatic(){
   history.replaceState(null,'','#bot='+b.id+'&p='+p.id+(S.range!=='all'&&S.range!=='custom'?'&r='+S.range:''));
 }
 $('from').onchange=$('to').onchange=()=>{S.from=$('from').value||null;S.to=$('to').value||null;S.range='custom';buildStatic();refresh();};
-$('theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';try{localStorage.setItem('paper-theme',nx);}catch(e){}theme();buildStatic();refresh(false,true);};
+$('theme').onclick=()=>{const cur=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';try{localStorage.setItem('tema',nx);}catch(e){}theme();buildStatic();refresh(false,true);};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{buildStatic();refresh(false,true);});
 $('tl_more').onclick=()=>{S.tlAll=!S.tlAll;renderList();};
 $('tl_csv').onclick=()=>{const h='belepes_et,kilepes_et,session,sleeve,irany,db,instr,R,usd,kilepes_oka,forras';const L=S.T.map(t=>[t.te,t.tx,t.dk,t.s,t.d>0?'long':'short',t.q,t.i,t.R,(+t.u).toFixed(2),t.x,t.src].join(','));

@@ -23,13 +23,15 @@ function page(error) {
   const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Belépés</title><style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1116;color:#e8eaed;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-form{width:min(320px,calc(100vw - 32px));display:grid;gap:12px}
-h1{font-size:20px;margin:0 0 4px;font-weight:600}
-input,button{font:inherit;padding:12px 14px;border-radius:8px;border:1px solid #2b313b;background:#161a21;color:inherit}
-input:focus-visible,button:focus-visible{outline:2px solid #7aa2f7;outline-offset:2px}
-button{background:#2f6feb;border-color:#2f6feb;color:#fff;cursor:pointer}
-p{margin:0;color:#f28b82;min-height:1.5em}
+:root{--bg:#ECEEF2;--surface:#fff;--ink:#14161B;--soft:#ECEEF2;--neg:#C92A38;--ac:#2438C9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--surface:#1B1E26;--ink:#F2F4F8;--soft:#2A2F3A;--neg:#FF7580;--ac:#93A1FF}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+form{width:min(380px,calc(100vw - 28px));box-sizing:border-box;display:grid;gap:12px;background:var(--surface);border-radius:28px;padding:32px}
+h1{font-size:32px;letter-spacing:-.035em;margin:0 0 6px;font-weight:700}label{font-weight:600}
+input,button{font:inherit;height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--soft);color:inherit;min-width:0}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+button{background:var(--ink);color:var(--surface);font-weight:600;cursor:pointer}
+p{margin:0;color:var(--neg);min-height:1.5em}
 </style></head><body><form method="post" action="/__login">
 <h1>Belépés</h1>
 <label for="pw">Jelszó</label>

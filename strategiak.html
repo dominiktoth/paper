@@ -3,139 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stratégiák előre-tesztje</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap">
-<style>
-/* 2026-12-20 (user: a stratégia-könyvtár stratégiái és a funded könyv lábai „egyenként forward teszteljük”): lábanként külön papír-kötések, adat: forward.json (Pi, nq/paper/forward_test.py) */
-:root{--void:#04060F;--ink:#DCE8FF;--muted:#8493BD;--line:#1C2850;--line-2:#2D3E78;--funded:#3DF2FF;--paper:#B9C6EA;--gold:#FFC94A;--floor:#FF5C8A;--pos:#4DFFC0;--neg:#FF6B94;color-scheme:dark}
-*{box-sizing:border-box} html,body{margin:0}
-body{background:radial-gradient(1100px 620px at 78% -8%,rgba(61,242,255,.11),transparent 62%),radial-gradient(900px 600px at 6% 12%,rgba(155,123,255,.13),transparent 60%),var(--void);background-attachment:fixed;min-height:100vh;color:var(--ink);font:400 15px/1.55 "Exo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1280px;margin:0 auto;padding:22px 16px 80px;display:flex;flex-direction:column;gap:26px}
-button{font:inherit;color:inherit;cursor:pointer} :focus-visible{outline:2px solid var(--funded);outline-offset:3px}
-h1,h2,h3{font-family:"Chakra Petch","Exo 2",sans-serif;margin:0;letter-spacing:.01em}
-.pos{color:var(--pos)} .neg{color:var(--neg)} .muted{color:var(--muted)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap} .top h1{font-size:26px;font-weight:700;line-height:1.1} .top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
-.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .upd{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:8px} .upd i{width:8px;height:8px;border-radius:50%;background:var(--pos)} .upd.stale i{background:var(--gold)}
-.btn{background:rgba(16,26,56,.7);border:1px solid var(--line-2);padding:7px 16px;font:500 14px "Chakra Petch",sans-serif;color:inherit;text-decoration:none;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)} .btn:hover{border-color:var(--funded);color:var(--funded)}
-.err{background:rgba(255,201,74,.09);border:1px solid var(--gold);padding:10px 14px;font-size:14px}
-.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:12px} .sec-h h2{font-size:19px;font-weight:600} .sec-h small{color:var(--muted);font-size:13px}
-.panel{background:linear-gradient(160deg,rgba(16,26,56,.82),rgba(8,12,30,.86));border:1px solid var(--line);padding:20px 22px;min-width:0;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
-.panel h3{font-size:17px;font-weight:600;margin:20px 0 6px} .panel .rule{margin:0 0 14px;color:var(--muted);font-size:14px;max-width:78ch}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px} .kpis div{padding:2px 14px;border-left:1px solid var(--line);min-width:0} .kpis div:first-child{padding-left:0;border-left:0}
-.kpis b{display:block;font:600 21px/1.3 "Chakra Petch",sans-serif} .kpis span{font-size:12.5px;color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;grid-auto-flow:dense}
-.card{text-align:left;width:100%;background:linear-gradient(160deg,rgba(16,26,56,.8),rgba(8,12,30,.86));border:1px solid var(--line-2);padding:16px 18px 14px;display:flex;flex-direction:column;gap:10px;min-width:0;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
-.card:hover,.card[aria-expanded="true"]{border-color:var(--funded)}
-.card .nm{font:600 17px/1.25 "Chakra Petch",sans-serif} .card .cd{color:var(--muted);font-size:13px}
-.card .big{font:600 28px/1.1 "Chakra Petch",sans-serif} .card .big small{font:400 13.5px "Exo 2",sans-serif;color:var(--muted);margin-left:8px}
-.kv{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;font-size:14px} .kv span span{display:block} .kv .k{font-size:12.5px;color:var(--muted)} .kv .v{font-family:"Chakra Petch",sans-serif;font-weight:600}
-.rng{position:relative;height:22px;margin:2px 4px 0} .rng::before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:var(--line)} .rng .b{position:absolute;top:7px;height:8px;border-radius:4px;background:rgba(185,198,234,.30)} .rng .z{position:absolute;top:3px;height:16px;width:1px;background:var(--muted)} .rng .m{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--funded);border:2px solid #0A1024}
-.st{font-size:13px;color:var(--muted)} .st b{font-weight:600;color:var(--ink)} .st .hi{color:var(--pos)} .st .lo{color:var(--neg)} .opn{font-size:13px;color:var(--gold)}
-.det{grid-column:1/-1}
-.ch{position:relative} .ch svg{display:block;width:100%;height:auto;overflow:visible} .ch text{font:12px "Exo 2",sans-serif;fill:var(--muted)} .ch text.lb{fill:var(--ink);font-weight:600}
-.tip{position:absolute;top:0;pointer-events:none;background:#0B1228;border:1px solid var(--line-2);padding:7px 10px;font-size:13px;line-height:1.45;white-space:nowrap;z-index:3} .tip b{font-family:"Chakra Petch",sans-serif}
-.leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 6px} .leg span{display:inline-flex;align-items:center;gap:7px} .leg i{width:16px;display:inline-block}
-.tw{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px} th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;padding:6px 12px 6px 0;border-bottom:1px solid var(--line-2)} td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap} .r{text-align:right} td.r{font-family:"Chakra Petch",sans-serif} th:last-child,td:last-child{padding-right:0}
-.note{color:var(--muted);font-size:13.5px;max-width:86ch;margin:0}
-@media (max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0} .kpis div:nth-child(odd){padding-left:0;border-left:0} .panel{padding:16px 15px} .cards{grid-template-columns:minmax(0,1fr)} .ch text{font-size:20px}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
+<script>document.documentElement.dataset.theme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<link rel="stylesheet" href="app.css">
+<title>Stratégiák</title>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <div><h1>Stratégiák előre-tesztje</h1><p id="lede">A bot kódja minden stratégiát külön, papíron kereskedik. Nem valódi pénz.</p></div>
-    <div class="tools"><span class="upd" id="upd"></span><a class="btn" href="botok">Papír-botok</a><a class="btn" href="./">Flotta</a></div>
-  </header>
-  <div id="err"></div>
-  <section id="book" class="panel" hidden></section>
-  <section id="s1" hidden><div class="sec-h"><h2>A funded könyv stratégiái, egyenként</h2><small>Kattints egy kártyára a görbéért és a kötésekért.</small></div><div class="cards" id="c1"></div></section>
-  <section id="s2" hidden><div class="sec-h"><h2>A többi stratégia</h2></div><div class="cards" id="c2"></div></section>
-  <p class="note" id="foot"></p>
+<nav class="nav" id="nav"></nav>
+<header class="lead"><h1 id="h1">Betöltés…</h1><p id="sub"></p></header>
+<main>
+<section class="p" id="bk" hidden><div class="big4" id="k"></div><div class="key"><span><i style="background:var(--accent);height:3px"></i>Eredmény (R)</span><span><i style="background:var(--band)"></i>Várt tartomány, 10-ből 9 eset</span><span><i style="background:var(--live)"></i>Élő szakasz</span></div><div class="ch" id="bookCh"></div></section>
+<div id="list"></div>
+<p class="note" id="foot" style="margin-top:24px"></p>
+</main>
 </div>
-<script>
-const URL_='https://rfmmwzrgxxcaknufcfui.supabase.co/storage/v1/object/public/paper/forward.json', LOCAL=/[?&]local=1/.test(location.search);
-const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const num=(v,d)=>{const [a,b]=Math.abs(v).toFixed(d).split('.'); return a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+(b?','+b:'');};
-const sg=(v,d)=>(Number(v.toFixed(d))>0?'+':Number(v.toFixed(d))<0?'−':'')+num(v,d), rr=(v,d=1)=>sg(v,d)+'\u00a0R', usd=v=>(v>0?'+':v<0?'−':'')+'$'+num(v,0), cls=v=>v>0?'pos':v<0?'neg':'';
-const BOOK=['po','lny','str','cob','cm'], REST=['ftm','vb','gold','hy','hrm','str1530','cobx'];
-const N={
- po:['Korai momentum','5 perces momentum-kitörés 9:30 és 10:00 között. Stop 2 ATR, cél 2R.'],
- lny:['London/NY emelkedő folytatás','Long 11:00-kor, ha a 9:30-as nyitó a 3:00-s nyitó fölött van, és az ár azóta tovább emelkedett. Stop a délelőtti sáv negyede, cél 3R.'],
- str:['Stretch Continuation','Szokatlanul nagy kilengés után belépő a kilengés irányába, 9:40 és 15:00 között. Stop 0,25 napi ATR, cél nincs, kilépés 15:59-kor.'],
- cob:['Canti Overnight Bias ORB','Kitörés a 9:30–9:45-ös sávból abba az irányba, amerre az ár éjszaka állt. Stop 0,3 napi ATR, cél 3R, kilépés 15:30-kor.'],
- cm:['Záró momentum','15:45-kor az utolsó fél óra irányába, kilépés 15:55-kor. Stop 0,1 napi ATR.'],
- ftm:['09:45-ös belépő','9:45-kor abba az irányba, amerre az ár az éjszakai sáv közepétől áll. Stop 0,15 napi ATR, cél 0,5R. Kódja a könyvtárban: onmid945.'],
- vb:['Canti Vault Break','Long 11:00 és 15:00 között, ha a 30 perces záró jóval az 1:00-s nyitó és a VWAP fölött van. Stop 75 pont, cél 40 pont, naponta legfeljebb három.'],
- gold:['Arany 9:30','Mikró arany (MGC): 9:30-kor az előző fél óra irányába, kilépés 14:30-kor. Stop 0,5 napi ATR.'],
- hy:['Halyard, éjszakai MNQ','Kitörés az éjszakai (05:00 UTC) 15 perces sávból. Stop a sáv túloldala, cél 0,8R.'],
- hrm:['Herman nyitósáv','A 9:30–9:59-es sávból az első 5 perces kitörés irányába, legkésőbb 12:00-kor. Stop a sáv túloldala, cél 1R, kilépés 15:55-kor. Csak akkor köt, ha a londoni sáv és a 8:30-as gyertya átlagos, és a szabály előző 10 jele összesen mínuszos volt.'],
- str1530:['Stretch Continuation, 15:30-as zárással','Ugyanazok a belépők, mint a Stretch Continuationnél, de 15:30-kor zár 15:59 helyett. Megfigyelés alatt, a bot nem használja.'],
- cobx:['Canti ORB, 10:30–11:30 nélkül','Ugyanaz, mint a Canti Overnight Bias ORB, de a 10:30 utáni, legkésőbb 11:30-as belépőket kihagyja. Megfigyelés alatt, a bot nem használja.']};
-const KI={tp:'cél',stop:'stop',time:'idő',be:'nullán',flip:'fordulat'};
-let D=null, sel=null;
-function band(ref,n){ if(n<=0) return [0,0]; const S=[[0,0,0,0]].concat(ref.sav); for(let i=1;i<S.length;i++) if(n<=S[i][0]){ const a=S[i-1],b=S[i],f=(n-a[0])/(b[0]-a[0]); return [a[1]+(b[1]-a[1])*f,a[3]+(b[3]-a[3])*f]; } const z=S[S.length-1]; return [z[1],z[3]]; }
-const T=l=>D.tradek.filter(t=>t.lab===l), sum=a=>a.reduce((s,t)=>s+t.R,0), tel=l=>(D.elo||{})[l]||D.telepitve, live=a=>a.filter(t=>t.nap>tel(t.lab));
-let LD='';
-const nextDay=s=>{ const a=new Date(s+'T12:00:00'); do a.setDate(a.getDate()+1); while([0,6].includes(a.getDay())); return a.toLocaleDateString('hu-HU',{month:'long',day:'numeric'}); };
-const liveLine=(a,l)=>{ const L=live(a); return `<span class="st">Élőben ${l&&(D.elo||{})[l]?nextDay(D.elo[l]):LD} óta: <b>${L.length?`${L.length} kötés, <span class="${cls(sum(L))}">${rr(sum(L))}</span>`:'még nincs lezárt kötés'}</b></span>`; };
-function days(){ const s=new Set(D.kesz_napok); D.tradek.forEach(t=>s.add(t.nap)); return [...s].sort(); }
-function verdict(v,b,n){ return !n?'Még nincs kötés, nincs mihez mérni.':v<b[0]?'<b class="lo">A várt sáv alatt</b>':v>b[1]?'<b class="hi">A várt sáv fölött</b>':'<b>A várt sávban</b>'; }
-// összeg-görbe a várt sávval; pts: [{v, t}] (a 0. pont a start), unit: 'kötés' | 'nap'
-const CH={};
-function chart(id,pts,ref,unit,li){   // li: az utolsó visszajátszott pont sorszáma (utána élő)
-  const n=pts.length-1, mx=Math.max(10,Math.ceil(n*1.3)), B=[...Array(mx+1).keys()].map(i=>band(ref,i)), vals=pts.map(p=>p.v).concat(B.flat());
-  let lo=Math.min(...vals), hi=Math.max(...vals); const step=[1,2,5,10,20,50,100,200].find(s=>(hi-lo)/s<=6)||500; lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
-  const sm=innerWidth<=720, W=sm?640:1000, H=sm?400:300, L=sm?62:52, R=sm?20:24, Tp=16, Bt=sm?40:30, X=i=>L+(W-L-R)*i/mx, Y=v=>Tp+(H-Tp-Bt)*(1-(v-lo)/(hi-lo)), P=(a,f)=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(f(v)).toFixed(1)).join('');
-  const g=[]; for(let v=lo;v<=hi+1e-9;v+=step) g.push(`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${Math.abs(v)<1e-9?'var(--line-2)':'var(--line)'}"/><text x="${L-8}" y="${(Y(v)+(sm?7:4)).toFixed(1)}" text-anchor="end">${sg(v,0)}</text>`);
-  const area=P(B,b=>b[1])+[...B.keys()].reverse().map(i=>'L'+X(i).toFixed(1)+' '+Y(B[i][0]).toFixed(1)).join('')+'Z', xs=mx<=10?2:Math.ceil(mx/6), xt=[]; for(let i=0;i<=mx;i+=xs) xt.push(`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i?'middle':'start'}">${i}${i?'':'. '+unit}</text>`);
-  const lx=X(li), lv=`<line x1="${lx.toFixed(1)}" x2="${lx.toFixed(1)}" y1="${Tp}" y2="${H-Bt}" stroke="var(--gold)" stroke-dasharray="4 5"/><text x="${(lx+(lx>W*.8?-8:8)).toFixed(1)}" y="${H-Bt-8}" text-anchor="${lx>W*.8?'end':'start'}" style="fill:var(--gold)">innen élő</text>`;
-  CH[id]={pts,B,X,Y,W,H,L,R,Tp,Bt,mx,unit}; const e=pts[n];
-  return `<div class="leg"><span><i style="height:2px;background:var(--funded)"></i>Eredmény összesen (R)</span><span><i style="height:10px;background:rgba(185,198,234,.22)"></i>Várt sáv a backteszt alapján (10-ből 9 eset)</span></div>
-  <div class="ch" id="${id}" tabindex="0" role="img" aria-label="Összesített eredmény ${n} ${unit} után: ${rr(e.v)}; a várt sáv ${rr(B[n][0])} és ${rr(B[n][1])} között"><svg viewBox="0 0 ${W} ${H}">${g.join('')}${xt.join('')}${lv}<path d="${area}" fill="rgba(185,198,234,.14)"/><path d="${P(pts,p=>p.v)}" fill="none" stroke="var(--funded)" stroke-width="${sm?3:2}" stroke-linejoin="round" stroke-linecap="round"/>${n?`<circle cx="${X(n)}" cy="${Y(e.v)}" r="${sm?7:5}" fill="var(--funded)" stroke="#0A1024" stroke-width="2"/><text class="lb" x="${X(n)+10}" y="${Y(e.v)-9}">${rr(e.v)}</text>`:''}<g class="x" visibility="hidden"><line y1="${Tp}" y2="${H-Bt}" stroke="var(--muted)"/><circle r="5" fill="var(--ink)" stroke="#0A1024" stroke-width="2"/></g></svg><div class="tip" hidden></div></div>`;
-}
-function wire(id){ const el=$(id), c=CH[id]; if(!el||!c) return; const svg=el.querySelector('svg'), x=el.querySelector('.x'), tip=el.querySelector('.tip'); let cur=c.pts.length-1;
-  const show=i=>{ cur=i=Math.max(0,Math.min(c.pts.length-1,i)); const p=c.pts[i], k=svg.clientWidth/c.W; x.setAttribute('visibility','visible'); x.querySelector('line').setAttribute('x1',c.X(i)); x.querySelector('line').setAttribute('x2',c.X(i)); x.querySelector('circle').setAttribute('cx',c.X(i)); x.querySelector('circle').setAttribute('cy',c.Y(p.v));
-    tip.innerHTML=`<b>${rr(p.v)}</b> összesen<br>${i?esc(p.t)+'<br>':'Kezdet<br>'}<span class="muted">Várt sáv: ${rr(c.B[i][0])} … ${rr(c.B[i][1])}</span>`; tip.hidden=false; const px=c.X(i)*k, w=tip.offsetWidth; tip.style.left=Math.max(0,Math.min(el.clientWidth-w,px+14+w>el.clientWidth?px-w-14:px+14))+'px'; };
-  const hide=()=>{ x.setAttribute('visibility','hidden'); tip.hidden=true; };
-  el.onpointermove=el.onpointerdown=e=>{ const r=svg.getBoundingClientRect(); show(Math.round(((e.clientX-r.left)/r.width*c.W-c.L)/(c.W-c.L-c.R)*c.mx)); }; el.onpointerleave=hide; el.onblur=hide; el.onkeydown=e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); show(cur+(e.key==='ArrowLeft'?-1:1)); } };
-}
-const kpi=a=>`<div class="kpis">${a.map(([k,v,c])=>`<div><b class="${c||''}">${v}</b><span>${k}</span></div>`).join('')}</div>`;
-function renderBook(){
-  const ds=days(), ref=D.ref.book, A=D.tradek.filter(t=>BOOK.includes(t.lab)), v=sum(A), b=band(ref,ds.length), per=ds.map(d=>sum(A.filter(t=>t.nap===d))); let s=0; const pts=[{v:0}].concat(ds.map((d,i)=>({v:s+=per[i],t:`${d}: ${rr(per[i])}`})));
-  $('book').hidden=false; $('book').innerHTML=`<div class="sec-h"><h2>Funded könyv: az öt stratégia együtt</h2><small>po, lny, str, cob, cm</small></div>${kpi([['Eredmény',rr(v),cls(v)],[`$${D.kockazat} kötésenkénti kockázattal`,usd(v*D.kockazat),cls(v)],['Nap',ds.length],['Nyerő nap',`${per.filter(x=>x>0).length} / ${ds.length}`],['Várt sáv ennyi nap után',`${rr(b[0])} … ${rr(b[1])}`]])}${chart('chBook',pts,ref,'nap',ds.filter(d=>d<=D.telepitve).length)}<p class="rule" style="margin:10px 0 0">${liveLine(A)}<br>Egyszerű összeg. A funded számla napi megállását és a hely szerinti méretezést nem tartalmazza.</p>`; wire('chBook');
-}
-function card(l){ if(!D.ref[l]) return '';
-  const t=T(l), n=t.length, v=sum(t), ref=D.ref[l], b=band(ref,n), w=t.filter(x=>x.R>0).length, o=D.nyitott.filter(x=>x.lab===l), m=Math.max(1,Math.abs(b[0]),Math.abs(b[1]),Math.abs(v))*1.08, px=x=>((x+m)/(2*m)*100).toFixed(1)+'%';
-  return `<button type="button" class="card" data-l="${l}" aria-expanded="${sel===l}"><span><span class="nm">${N[l][0]}</span><br><span class="cd">${l==='ftm'?'ftm (onmid945)':l}</span></span>
-   <span class="big ${cls(Number(v.toFixed(1)))}">${n?rr(v):'0 R'}<small>${n?usd(v*D.kockazat):'még nincs kötés'}</small></span>
-   <span class="rng" aria-hidden="true">${n?`<span class="b" style="left:${px(b[0])};width:${((b[1]-b[0])/(2*m)*100).toFixed(1)}%"></span>`:''}<span class="z" style="left:50%"></span>${n?`<span class="m" style="left:${px(v)}"></span>`:''}</span>
-   <span class="st">${verdict(v,b,n)}${n?`: ${rr(b[0])} … ${rr(b[1])}`:''}</span>
-   <span class="kv"><span><span class="k">Kötés</span><span class="v">${n}</span></span><span><span class="k">Nyerő (backteszt)</span><span class="v">${n?Math.round(w/n*100)+' %':'–'} (${Math.round(ref.nyero*100)} %)</span></span><span><span class="k">Átlag (backteszt)</span><span class="v">${n?sg(v/n,2):'–'} (${sg(ref.atl,2)})</span></span></span>
-   ${liveLine(t,l)}
-   ${o.map(x=>`<span class="opn">Nyitva: ${x.irany>0?'long':'short'} ${num(x.be,2)}, most ${rr(x.R)}</span>`).join('')}</button>`;
-}
-function detail(l){
-  const t=T(l), ref=D.ref[l]; let s=0; const pts=[{v:0}].concat(t.map(x=>({v:s+=x.R,t:`${x.nap}: ${rr(x.R,2)}`}))), hm=x=>x.slice(5,16).replace('T',' ');
-  return `<div class="panel det" id="det"><div class="sec-h"><h2>${N[l][0]}</h2><small>Backteszt 2025 óta: ${ref.n} kötés, havi ${num(ref.ho,0)}, átlag ${rr(ref.atl,2)}</small></div><p class="rule">${N[l][1]}</p>${(D.megj||{})[l]?`<p class="rule">Megjegyzés: ${esc(D.megj[l])}</p>`:''}${chart('chDet',pts,ref,'kötés',t.filter(x=>x.nap<=tel(l)).length)}
-  <h3>Kötések</h3>${t.length?`<div class="tw"><table><thead><tr><th>Belépő</th><th>Kilépő</th><th>Irány</th><th class="r">Be</th><th class="r">Ki</th><th class="r">Stop (pont)</th><th>Zárás oka</th><th class="r">Eredmény</th></tr></thead><tbody>${t.slice(-100).reverse().map(x=>`<tr><td>${hm(x.tbe)}${x.nap<=tel(l)?' <span class="muted">*</span>':''}</td><td>${hm(x.tki)}</td><td>${x.irany>0?'long':'short'}</td><td class="r">${num(x.be,2)}</td><td class="r">${num(x.ki,2)}</td><td class="r">${num(x.kock,1)}</td><td>${esc(KI[x.ok]||x.ok)}</td><td class="r ${cls(x.R)}">${rr(x.R,2)}</td></tr>`).join('')}</tbody></table></div><p class="rule" style="margin:8px 0 0">New York-i idő. A * az indulás előtti, utólag visszajátszott kötés.${t.length>100?` A táblázat a legutóbbi 100 kötést mutatja a ${t.length}-ből.`:''}</p>`:'<p class="rule">Még nincs kötés.</p>'}</div>`;
-}
-function grids(){ for(const [id,L] of [['c1',BOOK],['c2',REST]]){ $(id).innerHTML=L.map(l=>card(l)+(sel===l?detail(l):'')).join(''); $(id).parentNode.hidden=false; }
-  document.querySelectorAll('.card').forEach(e=>e.onclick=()=>{ sel=sel===e.dataset.l?null:e.dataset.l; try{history.replaceState(null,'',sel?'#'+sel:location.pathname+location.search);}catch(x){} grids(); const b=document.querySelector(`.card[data-l="${e.dataset.l}"]`); b.focus({preventScroll:true}); if(sel) $('det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}); }); wire('chDet'); }
-function render(){
-  const f=new Date(D.frissitve), q=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Budapest',weekday:'short',hour:'2-digit',hour12:false}).formatToParts(new Date()), g=k=>q.find(x=>x.type===k).value, work=!/Sat|Sun/.test(g('weekday'))&&+g('hour')>=9&&+g('hour')<23, late=work&&Date.now()-f>75*60000;
-  $('upd').className='upd'+(late?' stale':''); $('upd').innerHTML='<i></i>'+(late?'Régi adat, ':'Frissítve ')+f.toLocaleString('hu-HU',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-  let a=new Date(D.telepitve+'T12:00:00'); do a.setDate(a.getDate()+1); while([0,6].includes(a.getDay())); const el=LD=a.toLocaleDateString('hu-HU',{month:'long',day:'numeric'}), k=new Date(D.kezdet+'T12:00:00').toLocaleDateString('hu-HU',{month:'long',day:'numeric'});
-  $('lede').textContent=`A bot kódja minden stratégiát külön, papíron kereskedik. Nem valódi pénz. Az idei év ${k.replace(/\.$/,'')}-tól: ${el} előtt utólag visszajátszva ugyanazzal a kóddal, onnantól élő papír-teszt.`;
-  const E=(D.hibak||[]).concat((D.hianyos||[]).map(x=>`${x}: hiányos ár-adat`),(D.atr_hianyos||[]).map(x=>`Hiányos nap az ATR-ablakban: ${x}`)); $('err').innerHTML=E.length?`<div class="err">${E.map(esc).join('<br>')}</div>`:'';
-  renderBook(); grids();
-  $('foot').textContent=`1R = $${D.kockazat}, a költség levonva. A „várt sáv” a 2025 óta mért backteszt kötéseiből számolt 90 %-os tartomány ennyi kötésre; néhány kötés után még nagyon széles. A 2026-os visszajátszás ugyanebben a backtesztben is benne van, ezért új bizonyítéknak csak a sárga vonal utáni, élő rész számít. Az ár a Yahoo 1 perces adata kb. 10–20 perc késéssel, hétköznap 20 percenként frissül. Utolsó feldolgozott perc: ${D.utolso_bar.replace('T',' ')} (New York).`;
-}
-async function load(){ let d=null; try{ const r=await fetch((LOCAL?'forward.json':URL_)+'?t='+Date.now(),{cache:'no-store'}); if(r.ok) d=await r.json(); }catch(e){}
-  if(!d){ if(!D) $('err').innerHTML='<div class="err">Az adat most nem érhető el. Az oldal 5 percenként újrapróbálja.</div>'; return; }
-  if(D&&D.frissitve===d.frissitve) return; D=d; if(sel===null&&N[location.hash.slice(1)]) sel=location.hash.slice(1); render(); }
-load(); setInterval(load,300000); let rw=innerWidth<=720; addEventListener('resize',()=>{ const n=innerWidth<=720; if(D&&n!==rw){ rw=n; render(); } });
-</script>
+<script src="app.js"></script>
+<script src="strategiak.js"></script>
 </body>
 </html>

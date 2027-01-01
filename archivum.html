@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
+<script>document.documentElement.dataset.theme=localStorage.getItem('tema')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<link rel="stylesheet" href="app.css">
+<title>Archívum</title>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" id="nav"></nav>
+<header class="lead"><h1>Korábbi botok</h1><p>2026. december 2. óta egyik sem fut. Az éles Topstep 50K fiók, és a végleges bot két papír-változata. A részletes visszajátszás a <a href="riport">portfólió-riportban</a> van.</p></header>
+<main id="m"></main>
+</div>
+<script src="app.js"></script>
+<script>
+nav('Archívum');const RES={'BUKÁS':'bukott','PASS':'átment','folyamatban':'leállítva'};let B=null;
+function render(){$('m').innerHTML=B.map((b,i)=>{const z=b.szamla;return `<section class="p"><div class="sh"><h2>${esc(b.nev.replace(' · ',', '))}</h2><p>${esc(b.rovid||'')}</p></div><div class="two"><div class="ch" id="c${i}"></div><div><table class="ledger"><tbody><tr><td>Egyenleg a leálláskor</td><td class="${cls(z.egyenleg)}">${sgn(z.egyenleg)}</td></tr><tr><td>Padló</td><td>${usd(z.padlo)}</td></tr><tr><td>Papír-kötések</td><td>${b.trades.length}</td></tr>${b.eletciklus.idovonal.map(e=>`<tr><td>${e.fazis==='EVAL'?'Eval':'Funded'}, ${md(e.kezdet)} – ${md(e.veg)}, ${RES[e.eredmeny]||esc(e.eredmeny)}</td><td class="${cls(e.pnl)}">${sgn(e.pnl)}</td></tr>`).join('')}</tbody></table></div></div></section>`;}).join('');
+B.forEach((b,i)=>{let s=0;curve($('c'+i),[{v:0}].concat(b.trades.map(t=>({v:s+=t.usd,d:t.nap,t:sgn(t.usd)}))),null,null,'$');});}
+getJ('data.json').then(d=>{if(!d){$('m').innerHTML='<p>Az adat most nem érhető el. Töltsd újra az oldalt.</p>';return;}B=d.botok;B[0].nev=B[0].nev;render();onW(render);});
+</script>
+</body>
+</html>
